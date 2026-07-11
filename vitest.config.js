@@ -12,5 +12,8 @@ export default defineConfig({
   },
   test: {
     environment: "node",
+    // Entegrasyon testi (gerçek Claude API çağrısı) yavaş/pahalı — ayrı `npm run test:integration`
+    // scripti ile (vitest.integration.config.js) çalışır, varsayılan `npm test`'e dahil değil.
+    exclude: ["**/node_modules/**", "**/dist/**", "**/*.integration.test.js"],
   },
 });
