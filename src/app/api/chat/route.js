@@ -3,40 +3,16 @@ import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 import { tools } from "@/lib/tools";
 import { executeTool } from "@/lib/tool-executor";
 import { selectModel } from "@/lib/model-router";
+import {
+  niyetVar,
+  SORGU_KELIMELERI,
+  ISLEM_KELIMELERI,
+  BASARI_KALIPLARI,
+  SAHTE_ARAC_KALIPLARI,
+  zorlamaGerekliMi,
+} from "@/lib/intent";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
-
-// İşlem/sorgu niyeti tespiti — bu kelimeler varsa araç çağrısı ZORUNLU
-const ISLEM_KELIMELERI = [
-  "ekle", "kaydet", "oluştur", "olustur", "güncelle", "guncelle",
-  "değiştir", "degistir", "sil", "işleme al", "isleme al", "imalata al",
-  "not al", "görev ata", "gorev ata", "teslim alındı", "teslim alindi",
-  "tamamlandı", "tamamlandi", "onayla", "bitti", "geldi", "gönder", "gonder",
-];
-const SORGU_KELIMELERI = [
-  "neler var", "neler", "var mı", "var mi", "listele", "göster", "goster",
-  "kaç", "kac", "hangi", "kimler", "kim ", "nedir", "ne durumda", "nerede",
-  "durumu", "listesi", "merak ediyorum", "öğren", "ogren", "anlat", "?",
-];
-
-// Başarı iddiası tespiti — Claude bu kalıpları kullanıyorsa bir işlem yaptığını iddia ediyor
-const BASARI_KALIPLARI = [
-  "✅", "eklendi", "kaydedildi", "güncellendi", "guncellendi",
-  "oluşturuldu", "olusturuldu", "silindi", "tamamlandı olarak",
-  "değiştirildi", "degistirildi", "alındı olarak",
-];
-
-// Sahte tool call tespiti — Claude araç çağrısı yerine XML/JSON metin yazıyorsa
-const SAHTE_ARAC_KALIPLARI = [
-  "<call>", "</call>", "<tool>", "<function>", "</tool_use>",
-  "sorgu yapıyorum", "sorguluyorum", "çekiyorum...", "cekiyorum...",
-  "araç çağrısı yapıyorum", "arac cagrisi yapiyorum",
-];
-
-function niyetVar(metin, kelimeler) {
-  const kucuk = metin.toLowerCase();
-  return kelimeler.some((k) => kucuk.includes(k));
-}
 
 export async function POST(request) {
   // debug nesnesi try DIŞINDA — catch'te de erişebilelim
@@ -263,9 +239,7 @@ export async function POST(request) {
     // YENİ: Claude araç çağrısını metin olarak uydurdu mu? (XML, "sorguluyorum..." vb.)
     const sahteAracCagrisi = niyetVar(assistantText, SAHTE_ARAC_KALIPLARI);
 
-    const zorlamaGerekli =
-      !aracCagrildi &&
-      ((islemIstendi && basariIddiasi) || sorguIstendi || sahteAracCagrisi);
+    const zorlamaGerekli = zorlamaGerekliMi({ islemIstendi, sorguIstendi, aracCagrildi, basariIddiasi, sahteAracCagrisi });
 
     if (zorlamaGerekli) {
       debug.zorlamaYapildi = true;
