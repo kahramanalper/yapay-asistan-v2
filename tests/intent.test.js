@@ -1,7 +1,7 @@
 import { describe, it, expect } from "vitest";
 import { niyetVar, SORGU_KELIMELERI, ISLEM_KELIMELERI } from "@/lib/intent";
 
-describe("işlem niyeti doğru tanınıyor mu", () => {
+describe("DEĞİŞMEZLER — hep yeşil kalmalı", () => {
   it("'T-104 imalata al' → işlem niyeti true", () => {
     expect(niyetVar("T-104 imalata al", ISLEM_KELIMELERI)).toBe(true);
   });
@@ -14,12 +14,6 @@ describe("işlem niyeti doğru tanınıyor mu", () => {
     expect(niyetVar("HM-T-104 teslim alındı", ISLEM_KELIMELERI)).toBe(true);
   });
 
-  it("\"bu görevi Ahmet'e ata\" → gerçek sonuç false ('görev ata' kalıbı 'görevi ... ata' cümlesinde yakalanmıyor)", () => {
-    expect(niyetVar("bu görevi Ahmet'e ata", ISLEM_KELIMELERI)).toBe(false);
-  });
-});
-
-describe("sorgu niyeti doğru tanınıyor mu", () => {
   it("'satın almada neler var' → sorgu niyeti true", () => {
     expect(niyetVar("satın almada neler var", SORGU_KELIMELERI)).toBe(true);
   });
@@ -37,17 +31,21 @@ describe("sorgu niyeti doğru tanınıyor mu", () => {
   });
 });
 
-describe("BİLİNEN ZAAFLAR — Faz 2'de düzeltilecek", () => {
-  it("'bu parçayı silme' → şu an true dönüyor (çünkü 'silme' içinde 'sil' geçiyor). İdeal: false — 'silme' olumsuz emir, işlem niyeti olmamalı.", () => {
-    expect(niyetVar("bu parçayı silme", ISLEM_KELIMELERI)).toBe(true);
+describe("HEDEFLER — Faz 2'de düzeltilecek", () => {
+  it.fails("\"bu görevi Ahmet'e ata\" işlem olarak tanınmalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
+    expect(niyetVar("bu görevi Ahmet'e ata", ISLEM_KELIMELERI)).toBe(true);
   });
 
-  it("'bunu bana anlatma' → şu an true dönüyor (çünkü 'anlatma' içinde 'anlat' geçiyor). İdeal: false.", () => {
-    expect(niyetVar("bunu bana anlatma", SORGU_KELIMELERI)).toBe(true);
+  it.fails("\"bu parçayı silme\" işlem olmamalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
+    expect(niyetVar("bu parçayı silme", ISLEM_KELIMELERI)).toBe(false);
   });
 
-  it("'T-104 imalata al ve durumunu göster' → hem işlem hem sorgu true dönüyor. İdeal: sistem öncelikli niyeti ayırt edebilmeli.", () => {
-    expect(niyetVar("T-104 imalata al ve durumunu göster", ISLEM_KELIMELERI)).toBe(true);
-    expect(niyetVar("T-104 imalata al ve durumunu göster", SORGU_KELIMELERI)).toBe(true);
+  it.fails("\"bunu bana anlatma\" sorgu olarak yakalanmamalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
+    expect(niyetVar("bunu bana anlatma", SORGU_KELIMELERI)).toBe(false);
+  });
+
+  it.fails("\"imalata al ve durumunu göster\" → işlem+sorgu çakışması doğru çözülmeli: baskın niyet işlem, sorgu ikincil sayılmamalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
+    expect(niyetVar("imalata al ve durumunu göster", ISLEM_KELIMELERI)).toBe(true);
+    expect(niyetVar("imalata al ve durumunu göster", SORGU_KELIMELERI)).toBe(false);
   });
 });
