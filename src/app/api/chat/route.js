@@ -10,6 +10,7 @@ import {
   BASARI_KALIPLARI,
   SAHTE_ARAC_KALIPLARI,
   zorlamaGerekliMi,
+  zorlananAraciSec,
 } from "@/lib/intent";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -245,41 +246,8 @@ export async function POST(request) {
       debug.zorlamaYapildi = true;
 
       // Hangi aracın çağrılması gerek — ismen söyleyeceğiz
-      let zorlanacakArac = null; // null = "any"
-      let aracYonlendirme = "";
       const msgLower = lastUserMsg.toLowerCase();
-
-      if (msgLower.includes("nerede") || msgLower.includes(" durum")) {
-        zorlanacakArac = "parca_nerede";
-        aracYonlendirme = "parca_nerede aracını çağır (parcaNo parametresi ver).";
-      } else if (sorguIstendi || sahteAracCagrisi) {
-        zorlanacakArac = "kayit_listele";
-        const tabloIpuclari = [
-          { kelimeler: ["proje"], tablo: "Projeler" },
-          { kelimeler: ["bom", "malzeme listesi", "parça listesi"], tablo: "BOM" },
-          { kelimeler: ["satın al", "satin al", "sa "], tablo: "Satın Alma" },
-          { kelimeler: ["imalat", "üretim"], tablo: "İmalat" },
-          { kelimeler: ["kalite", "kk "], tablo: "Kalite Kontrol" },
-          { kelimeler: ["depo", "stok"], tablo: "Depo" },
-          { kelimeler: ["teklif"], tablo: "Teklifler" },
-          { kelimeler: ["tedarikçi", "tedarikci"], tablo: "Tedarikçiler" },
-          { kelimeler: ["görev", "gorev"], tablo: "Görevler" },
-          { kelimeler: ["not "], tablo: "Notlar" },
-          { kelimeler: ["bildirim"], tablo: "Bildirimler" },
-          { kelimeler: ["doküman", "dokuman"], tablo: "Dökümanlar" },
-          { kelimeler: ["test"], tablo: "Test" },
-          { kelimeler: ["müşteri", "musteri"], tablo: "Müşteriler" },
-        ];
-        const eslesme = tabloIpuclari.find((t) => t.kelimeler.some((k) => msgLower.includes(k)));
-        if (eslesme) {
-          aracYonlendirme = `kayit_listele aracını ÇAĞIR. tablo parametresi: "${eslesme.tablo}".`;
-        } else {
-          aracYonlendirme = "kayit_listele aracını ÇAĞIR ve uygun tablo adını ver.";
-        }
-      } else {
-        zorlanacakArac = "any";
-        aracYonlendirme = "İlgili yazma aracını (kayit_olustur, durum_degistir vb.) ÇAĞIR.";
-      }
+      const { zorlanacakArac, aracYonlendirme } = zorlananAraciSec(msgLower, { sorguIstendi, sahteAracCagrisi });
 
       dlog("INFO", "ZORLAMA tetiklendi → zorlanacakArac:", zorlanacakArac, "yonlendirme:", aracYonlendirme);
 
