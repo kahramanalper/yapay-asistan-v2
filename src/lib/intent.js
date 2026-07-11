@@ -27,7 +27,15 @@ export const SAHTE_ARAC_KALIPLARI = [
 
 export function niyetVar(metin, kelimeler) {
   const kucuk = metin.toLowerCase();
-  return kelimeler.some((k) => kucuk.includes(k));
+  return kelimeler.some((k) => {
+    let idx = kucuk.indexOf(k);
+    while (idx !== -1) {
+      const sonra = kucuk.slice(idx + k.length);
+      if (!/^m[ae]\b/.test(sonra)) return true; // olumsuz-emir değil → gerçek eşleşme
+      idx = kucuk.indexOf(k, idx + 1);
+    }
+    return false;
+  });
 }
 
 // Hallüsinasyon koruması: araç çağrılmadan işlem/sorgu tamamlanmış "gibi" mi görünüyor?
