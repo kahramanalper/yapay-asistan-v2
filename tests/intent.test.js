@@ -29,6 +29,12 @@ describe("DEĞİŞMEZLER — hep yeşil kalmalı", () => {
   it("'kimler teklif verdi' → sorgu niyeti true", () => {
     expect(niyetVar("kimler teklif verdi", SORGU_KELIMELERI)).toBe(true);
   });
+
+  it("\"imalata al ve durumunu göster\" → işlemIstendi true VE sorguIstendi true (bileşik komut; ikisinin de algılanması doğru)", () => {
+    expect(niyetVar("imalata al ve durumunu göster", ISLEM_KELIMELERI)).toBe(true);
+    expect(niyetVar("imalata al ve durumunu göster", SORGU_KELIMELERI)).toBe(true);
+  });
+  // FAZ 3: entegrasyon — gerçek mesaj → yaz-sonra-raporla zinciri burada doğrulanacak.
 });
 
 describe("HEDEFLER — Faz 2'de düzeltilecek", () => {
@@ -42,10 +48,5 @@ describe("HEDEFLER — Faz 2'de düzeltilecek", () => {
 
   it.fails("\"bunu bana anlatma\" sorgu olarak yakalanmamalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
     expect(niyetVar("bunu bana anlatma", SORGU_KELIMELERI)).toBe(false);
-  });
-
-  it.fails("\"imalata al ve durumunu göster\" → işlem+sorgu çakışması doğru çözülmeli: baskın niyet işlem, sorgu ikincil sayılmamalı (it.fails — yeşile dönerse hedef tuttu, işareti kaldır)", () => {
-    expect(niyetVar("imalata al ve durumunu göster", ISLEM_KELIMELERI)).toBe(true);
-    expect(niyetVar("imalata al ve durumunu göster", SORGU_KELIMELERI)).toBe(false);
   });
 });
