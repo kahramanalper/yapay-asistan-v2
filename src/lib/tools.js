@@ -22,8 +22,36 @@ export const tools = [
       properties: {
         tablo: {
           type: "string",
+          enum: [
+            "Projeler", "BOM", "Satın Alma", "İmalat", "Kalite Kontrol", "Depo",
+            "Teklifler", "Tedarikçiler", "Görevler", "Notlar", "Bildirimler",
+            "Dökümanlar", "Test", "Müşteriler", "Kullanıcılar", "Parça Kuralları",
+            "Tedarik Kuralları", "İmalat Süre Arşivi", "Sohbet Özetleri",
+            "TokenKullanim", "Ayarlar",
+          ],
           description:
-            "Tablo adı. Geçerli değerler: Projeler, BOM, Satın Alma, İmalat, Kalite Kontrol, Depo, Teklifler, Tedarikçiler, Görevler, Notlar, Bildirimler, Dökümanlar, Test, Müşteriler, Kullanıcılar, Parça Kuralları, Tedarik Kuralları, İmalat Süre Arşivi, Sohbet Özetleri, TokenKullanim, Ayarlar",
+            "Sorgulanacak tablo. Her tablonun ne tuttuğu: " +
+            "Projeler = proje kayıtları (müşteri, durum, aşama) / " +
+            "BOM = malzeme listesi (parça no, tip, işlem rotası, durum) / " +
+            "Satın Alma = tedarik/satın alma kayıtları (tedarikçi, fiyat, durum) / " +
+            "İmalat = süren imalat/üretim aşamaları (aşama, durum, tarihler) / " +
+            "Kalite Kontrol = kalite kontrol/muayene sonuçları (sonuç, red sebebi) / " +
+            "Depo = fiziksel stok yeri (miktar, kritik seviye, konum) / " +
+            "Teklifler = tedarikçiden alınan fiyat teklifleri / " +
+            "Tedarikçiler = tedarikçi firma bilgileri (kategori, iletişim) / " +
+            "Görevler = kullanıcılara atanan iş/görev takibi / " +
+            "Notlar = serbest metin not/hatırlatmalar (proje bağımsız) / " +
+            "Bildirimler = gönderilen sistem bildirimleri / " +
+            "Dökümanlar = proje döküman/dosya kayıtları (şartname, teklif vb.) / " +
+            "Test = ürün/parça test sonuçları (mekanik, performans, kabul testi vb.) / " +
+            "Müşteriler = müşteri firma bilgileri / " +
+            "Kullanıcılar = sistem kullanıcıları (birim, yetki) / " +
+            "Parça Kuralları = parça no desenine göre otomatik Tip/İşlem Rotası kuralları / " +
+            "Tedarik Kuralları = tip bazlı imalat/satın-alma yönlendirme kuralları / " +
+            "İmalat Süre Arşivi = tamamlanmış imalatların geçmiş süre arşivi / " +
+            "Sohbet Özetleri = önceki sohbetlerin özet kayıtları / " +
+            "TokenKullanim = API token kullanım/maliyet takibi / " +
+            "Ayarlar = uygulama/sistem ayarları",
         },
         filtre: {
           type: "string",

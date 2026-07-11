@@ -32,6 +32,10 @@ describe("DEĞİŞMEZLER — hep yeşil kalmalı", () => {
   });
 });
 
+// DÜRÜSTLÜK NOTU (Adım 3a): Bu 3 vakanın anlamsal ölçüsü — "doğru tablo/araç seçildi mi" —
+// artık saf fonksiyon testiyle ölçülemiyor, çünkü çözüm modele (gerçek Claude çağrısına) devredilecek.
+// Ölçüt 3b'de tests/tabloSecim.integration.test.js'e taşınıyor (gerçek model + tool_choice ile).
+// Devir tamamlanınca (3b), buradaki 3 it.fails HEDEF silinecek; saklanmıyor, hedef olarak duruyor.
 describe("HEDEFLER — modele devredilince düzelecek", () => {
   // Bugünkü gerçek çıktı: "nerede" içerdiği için parca_nerede'ye düşüyor ama
   // aracYonlendirme "kaynak" parçasının İmalat tablosunda olduğuna dair hiçbir ipucu taşımıyor
