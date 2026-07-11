@@ -29,3 +29,12 @@ export function niyetVar(metin, kelimeler) {
   const kucuk = metin.toLowerCase();
   return kelimeler.some((k) => kucuk.includes(k));
 }
+
+// Hallüsinasyon koruması: araç çağrılmadan işlem/sorgu tamamlanmış "gibi" mi görünüyor?
+// Saf karar fonksiyonu — hiçbir yan etkisi yok, hiçbir API çağırmaz.
+export function zorlamaGerekliMi({ islemIstendi, sorguIstendi, aracCagrildi, basariIddiasi, sahteAracCagrisi }) {
+  return (
+    !aracCagrildi &&
+    ((islemIstendi && basariIddiasi) || sorguIstendi || sahteAracCagrisi)
+  );
+}

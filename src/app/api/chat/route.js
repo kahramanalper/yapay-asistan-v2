@@ -9,6 +9,7 @@ import {
   ISLEM_KELIMELERI,
   BASARI_KALIPLARI,
   SAHTE_ARAC_KALIPLARI,
+  zorlamaGerekliMi,
 } from "@/lib/intent";
 
 const anthropic = new Anthropic({ apiKey: process.env.ANTHROPIC_API_KEY });
@@ -238,9 +239,7 @@ export async function POST(request) {
     // YENİ: Claude araç çağrısını metin olarak uydurdu mu? (XML, "sorguluyorum..." vb.)
     const sahteAracCagrisi = niyetVar(assistantText, SAHTE_ARAC_KALIPLARI);
 
-    const zorlamaGerekli =
-      !aracCagrildi &&
-      ((islemIstendi && basariIddiasi) || sorguIstendi || sahteAracCagrisi);
+    const zorlamaGerekli = zorlamaGerekliMi({ islemIstendi, sorguIstendi, aracCagrildi, basariIddiasi, sahteAracCagrisi });
 
     if (zorlamaGerekli) {
       debug.zorlamaYapildi = true;
