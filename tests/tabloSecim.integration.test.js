@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { SYSTEM_PROMPT } from "@/lib/system-prompt";
 import { tools } from "@/lib/tools";
 import { zorlananAraciSec } from "@/lib/intent";
+import { selectModel } from "@/lib/model-router";
 
 // Gerçek Claude modeline karşı koşar — yavaş ve API maliyetli, `npm run test:integration`
 // ile ayrı çalışır (bkz. vitest.integration.config.js), varsayılan `npm test`'e dahil değil.
@@ -30,7 +31,10 @@ async function zorlamayiCalistir(mesaj, { sorguIstendi, sahteAracCagrisi }) {
   ];
 
   const payload = {
-    model: "claude-sonnet-4-20250514", // model-router.js MODELS.smart
+    // route.js zorlama akışında da model seçimini yeniden yapmıyor — 1. turda
+    // selectModel(lastUserMsg) ile seçilen model neyse zorlama çağrısında da
+    // o kullanılıyor. Harness aynı fonksiyonu çağırarak route.js ile ayrışmayı önlüyor.
+    model: selectModel(mesaj),
     max_tokens: 512,
     temperature: 0,
     system: SYSTEM_PROMPT,
