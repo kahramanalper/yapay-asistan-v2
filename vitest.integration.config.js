@@ -14,7 +14,7 @@ export default defineConfig({
   },
   test: {
     environment: "node",
-    include: ["tests/tabloSecim.integration.test.js"],
+    include: ["tests/tabloSecim.integration.test.js", "tests/parcaDurumu.integration.test.js"],
     testTimeout: 30000,
   },
 });

@@ -182,7 +182,10 @@ Araç içinde otomatik olarak şu mantık çalışır:
 3. SA'da aynı parça varsa → SA durumu "Teklif Alındı" yap (durumu uygunsa)
 
 ## PARÇA DURUMU SORGUSU
-"T-104 nerede?" → 6 tablodan birleşik sorgu: BOM, SA, Hammadde SA kaydı, İmalat, KK, Depo
+"T-104 nerede?" / "T-104 ne durumda?" / "T-104 durumu" gibi TEK PARÇA KODU ile sorulan sorularda parca_nerede
+aracını çağır (parcaNo = tam parça kodu). Aynı parça birden çok projede ve/veya farklı aşamalarda olabilir —
+araç BOM (tek gerçek kaynak) + Depo'yu okuyup proje+aşama kırılımlı bir dağılım döndürür, tek satır değil.
+Önek/parçalı arama ("T-1 ile başlayan parçalar") bu araç DEĞİL, kayit_listele + filtre ile yapılır.
 
 ## GÜVENLİK
 - Silme: Çift onay iste
