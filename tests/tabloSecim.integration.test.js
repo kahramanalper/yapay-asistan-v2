@@ -95,10 +95,15 @@ describe.skipIf(!calisiyorMu)("tabloSecim.integration — gerçek modelle tablo/
       expect(r.tablo).toBe("Teklifler");
     });
 
-    it("'parçayı ekle' → yazma aracı (any) çağrılır", async () => {
-      const r = await tutarliCalistir("parçayı ekle", { sorguIstendi: false, sahteAracCagrisi: false });
-      expect(["kayit_olustur", "isleme_al", "durum_degistir"]).toContain(r.arac);
-    });
+    // "parçayı ekle" senaryosu buradan ÇIKARILDI (Adım 3a sonrası): bu harness tablo SEÇİMİNİ
+    // ölçüyor — modelin ilk hamlesi = cevap. Ama "ekle" bir YAZMA senaryosu, iki adımlı bir akış
+    // (önce mükerrer kontrolü için kayit_listele ile okuma, sonra yazma). tool_choice:"any" ile
+    // model "kayit_listele" çağırabiliyor — bu, projenin "aynı Parça No + Proje varsa atla" kuralıyla
+    // (CLAUDE.md md.4) TUTARLI ve DOĞRU bir davranış, harness'in hatası. Harness sadece ilk hamleyi
+    // gördüğü için "ilk hamle yazma aracı olmalı" yanlış şeyi ölçüyordu. Ölçüt, modelden bağımsız
+    // ve deterministik olan tests/tabloSecim.test.js'e taşındı: zorlananAraciSec("parçayı ekle", ...)
+    // → zorlanacakArac === "any" (satır ~29-32). Modelin "any" içinde hangi aracı seçtiği artık
+    // pinlenmiyor — read-first meşru.
   });
 
   // Bu 3 senaryo bugün kırmızı — model devri (3b) sonrası yeşile dönmesi beklenen HEDEF.
