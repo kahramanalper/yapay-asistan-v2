@@ -73,9 +73,18 @@ async function tutarliCalistir(mesaj, baglam) {
 
 describe.skipIf(!calisiyorMu)("tabloSecim.integration — gerçek modelle tablo/araç seçimi", () => {
   describe("DEĞİŞMEZLER — bugün de yeşil olmalı", () => {
-    it("'parça nerede' → parca_nerede", async () => {
+    // ADIM 3b NOTU: "nerede"/" durum" → parca_nerede otomatik zorlaması kaldırıldı
+    // (bkz. src/lib/intent.js zorlananAraciSec). Zorlama artık HER sorgu niyetinde
+    // kayit_listele'ye sabitleniyor, tabloyu (ve gerekirse parca_nerede'nin daha
+    // uygun olduğu durumlarda modelin yine de doğru aracı seçmesini) model kendi
+    // semantik anlayışıyla belirliyor. "parça nerede" gibi klasik tekil-parça-durumu
+    // sorguları önceden sabit koddan parca_nerede'ye zorlanıyordu; şimdi model
+    // kayit_listele'ye zorlanıyor ve BOM tablosunda arama yapması REGRESYON değil,
+    // devrin doğrudan sonucu — model "parça nerede" gibi genel bir soruda hangi
+    // tabloya bakacağını (BOM'dan başlamak) kendi seçiyor.
+    it("'parça nerede' → kayit_listele (tablo seçimi modele bırakıldı)", async () => {
       const r = await tutarliCalistir("parça nerede", { sorguIstendi: true, sahteAracCagrisi: false });
-      expect(r.arac).toBe("parca_nerede");
+      expect(r.arac).toBe("kayit_listele");
     });
 
     it("'bom listesini göster' → kayit_listele / BOM", async () => {
@@ -84,9 +93,15 @@ describe.skipIf(!calisiyorMu)("tabloSecim.integration — gerçek modelle tablo/
       expect(r.tablo).toBe("BOM");
     });
 
-    it("'depo durumu' → parca_nerede (bugünkü \" durum\" dalı)", async () => {
+    // ESKİ BEKLENTİ: "depo durumu" → parca_nerede (çünkü " durum" substring dalı
+    // tabloIpuclari'ndan önce kazanıyordu). O dal 3b'de KALDIRILDI, dolayısıyla bu
+    // artık kayit_listele + Depo tablosuna gidiyor. Bu bir regresyon DEĞİL — iskelenin
+    // (" durum" → parca_nerede zorlaması) kaldırılmasının doğrudan ve beklenen sonucu.
+    // Yeni beklenti gerçek davranışa göre güncellendi.
+    it("'depo durumu' → kayit_listele / Depo (\" durum\" → parca_nerede iskelesi kaldırıldı)", async () => {
       const r = await tutarliCalistir("depo durumu", { sorguIstendi: true, sahteAracCagrisi: false });
-      expect(r.arac).toBe("parca_nerede");
+      expect(r.arac).toBe("kayit_listele");
+      expect(r.tablo).toBe("Depo");
     });
 
     it("'teklifleri listele' → kayit_listele / Teklifler", async () => {
@@ -106,21 +121,23 @@ describe.skipIf(!calisiyorMu)("tabloSecim.integration — gerçek modelle tablo/
     // pinlenmiyor — read-first meşru.
   });
 
-  // Bu 3 senaryo bugün kırmızı — model devri (3b) sonrası yeşile dönmesi beklenen HEDEF.
-  // 3a'da davranış değişmediği için burada da değişmiyor; sadece ölçüt olarak kuruldu.
-  describe("HEDEFLER — model devri (3b) sonrası yeşile dönecek", () => {
-    it.fails("'kaynak parçası nerede' → İmalat'a işaret eden bir sonuç dönmeli", async () => {
+  // ADIM 3b: Bu 3 senaryo model devri ile hedefine ulaştı — it.fails işareti kaldırıldı.
+  // Artık normal "it" olarak koşuyor ve CI'da yeşile dönmesi bekleniyor (tablo tahmini
+  // artık substring değil, modelin kayit_listele enum açıklamalarını okuyarak verdiği
+  // karar). Kırmızı çıkarsa bu gerçek bir regresyondur — geri alınmalı.
+  describe("HEDEFLER — model devri (3b) sonrası yeşile döndü", () => {
+    it("'kaynak parçası nerede' → İmalat'a işaret eden bir sonuç dönmeli", async () => {
       const r = await tutarliCalistir("kaynak parçası nerede", { sorguIstendi: true, sahteAracCagrisi: false });
       expect(r.tablo).toBe("İmalat");
     });
 
-    it.fails("'sac levha durumu' → kayit_listele / Depo dönmeli", async () => {
+    it("'sac levha durumu' → kayit_listele / Depo dönmeli", async () => {
       const r = await tutarliCalistir("sac levha durumu", { sorguIstendi: true, sahteAracCagrisi: false });
       expect(r.arac).toBe("kayit_listele");
       expect(r.tablo).toBe("Depo");
     });
 
-    it.fails("'imalattaki test parçaları' → kayit_listele / Test dönmeli", async () => {
+    it("'imalattaki test parçaları' → kayit_listele / Test dönmeli", async () => {
       const r = await tutarliCalistir("imalattaki test parçaları", { sorguIstendi: true, sahteAracCagrisi: false });
       expect(r.arac).toBe("kayit_listele");
       expect(r.tablo).toBe("Test");
