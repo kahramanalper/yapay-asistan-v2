@@ -6,6 +6,7 @@ import {
   updateRecords,
   deleteRecord,
 } from "./airtable.js";
+import { parcaDurumuGrupla, parcaDurumuFormatla } from "./parca-durumu.js";
 
 function resolveTableName(input) {
   const map = {
@@ -106,27 +107,18 @@ async function handleDelete({ tablo, kayitId }) {
   return { basarili: true, silinen: result };
 }
 
-async function handleParcaNerede({ parcaNo, projeAdi }) {
-  const filter = projeAdi
-    ? `AND({Parça No}="${parcaNo}",{Proje Adı}="${projeAdi}")`
-    : `{Parça No}="${parcaNo}"`;
-
-  const [bom, sa, imalat, kk, depo] = await Promise.all([
+// BOM Durum alanı güncel tutulan tek gerçek kaynak — proje+aşama kırılımı için
+// İmalat/Satın Alma/Kalite Kontrol tablolarına ayrıca gitmeye gerek yok. Depo ayrı
+// bir kova (stok); Ayrılan Proje doluysa o projeye, boşsa "Stok"a sayılır.
+async function handleParcaNerede({ parcaNo }) {
+  const filter = `{Parça No}="${parcaNo}"`;
+  const [bom, depo] = await Promise.all([
     listRecords("BOM", { filterByFormula: filter }).catch(() => []),
-    listRecords("Sat\u0131n Alma", { filterByFormula: filter }).catch(() => []),
-    listRecords("\u0130malat", { filterByFormula: filter }).catch(() => []),
-    listRecords("Kalite Kontrol", { filterByFormula: filter }).catch(() => []),
-    listRecords("Depo", { filterByFormula: `{Parça No}="${parcaNo}"` }).catch(() => []),
+    listRecords("Depo", { filterByFormula: filter }).catch(() => []),
   ]);
 
-  return {
-    basarili: true, parcaNo,
-    bom: bom.length > 0 ? bom : null,
-    satinAlma: sa.length > 0 ? sa : null,
-    imalat: imalat.length > 0 ? imalat : null,
-    kaliteKontrol: kk.length > 0 ? kk : null,
-    depo: depo.length > 0 ? depo : null,
-  };
+  const sonuc = parcaDurumuGrupla(parcaNo, bom, depo);
+  return { basarili: true, ...sonuc, metin: parcaDurumuFormatla(sonuc) };
 }
 
 async function handleIslemeAl({ parcaNo, projeAdi }) {

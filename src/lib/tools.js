@@ -6,6 +6,7 @@ import {
   updateRecords,
   deleteRecord,
 } from "./airtable.js";
+import { parcaDurumuGrupla, parcaDurumuFormatla } from "./parca-durumu.js";
 
 // ─────────────────────────────────────────────────────────────────────
 // ARAÇ TANIMLARI — Claude'a "şu araçları çağırabilirsin" diye bildirir.
@@ -137,15 +138,15 @@ export const tools = [
   {
     name: "parca_nerede",
     description:
-      "Bir parçanın 5 tablodan (BOM, Satın Alma, İmalat, Kalite Kontrol, Depo) birleşik durum sorgusu. 'T-104 nerede', 'X parçası ne durumda' gibi sorularda kullan.",
+      "Bir parça kodunun BÜTÜN projelerdeki ve aşamalardaki birleşik durumu. Aynı parça birden çok projede " +
+      "ve/veya aynı anda farklı aşamalarda olabilir (ortak parça, stok+imalat vb.) — cevap tek satır değil, " +
+      "proje + aşama kırılımlı bir dağılımdır. BOM'un güncel Durum alanı tek gerçek kaynaktır, Depo ayrı " +
+      "stok kovasıdır. 'T-104 nerede', 'T-104 ne durumda', 'T-104 durumu' gibi TEK PARÇA KODU ile sorulan " +
+      "sorularda kullan (parçalı/önek arama için değil — parcaNo tam eşleşmeli).",
     input_schema: {
       type: "object",
       properties: {
-        parcaNo: { type: "string", description: "Parça kodu (örn: T-104, HM-T-104, FESTO-DSBC-32)" },
-        projeAdi: {
-          type: "string",
-          description: "Proje adı (opsiyonel). Verilmezse tüm projelerde aranır.",
-        },
+        parcaNo: { type: "string", description: "Parça kodu, tam eşleşme (örn: T-104, HM-T-104, FESTO-DSBC-32)" },
       },
       required: ["parcaNo"],
     },
@@ -377,27 +378,18 @@ async function handleDelete({ tablo, kayitId }) {
   return { basarili: true, silinen: result };
 }
 
-async function handleParcaNerede({ parcaNo, projeAdi }) {
-  const filter = projeAdi
-    ? `AND({Parça No}="${parcaNo}",{Proje Adı}="${projeAdi}")`
-    : `{Parça No}="${parcaNo}"`;
-
-  const [bom, sa, imalat, kk, depo] = await Promise.all([
+// BOM Durum alanı güncel tutulan tek gerçek kaynak — proje+aşama kırılımı için
+// İmalat/Satın Alma/Kalite Kontrol tablolarına ayrıca gitmeye gerek yok. Depo ayrı
+// bir kova (stok); Ayrılan Proje doluysa o projeye, boşsa "Stok"a sayılır.
+async function handleParcaNerede({ parcaNo }) {
+  const filter = `{Parça No}="${parcaNo}"`;
+  const [bom, depo] = await Promise.all([
     listRecords("BOM", { filterByFormula: filter }).catch(() => []),
-    listRecords("Sat\u0131n Alma", { filterByFormula: filter }).catch(() => []),
-    listRecords("\u0130malat", { filterByFormula: filter }).catch(() => []),
-    listRecords("Kalite Kontrol", { filterByFormula: filter }).catch(() => []),
-    listRecords("Depo", { filterByFormula: `{Parça No}="${parcaNo}"` }).catch(() => []),
+    listRecords("Depo", { filterByFormula: filter }).catch(() => []),
   ]);
 
-  return {
-    basarili: true, parcaNo,
-    bom: bom.length > 0 ? bom : null,
-    satinAlma: sa.length > 0 ? sa : null,
-    imalat: imalat.length > 0 ? imalat : null,
-    kaliteKontrol: kk.length > 0 ? kk : null,
-    depo: depo.length > 0 ? depo : null,
-  };
+  const sonuc = parcaDurumuGrupla(parcaNo, bom, depo);
+  return { basarili: true, ...sonuc, metin: parcaDurumuFormatla(sonuc) };
 }
 
 async function handleIslemeAl({ parcaNo, projeAdi }) {
