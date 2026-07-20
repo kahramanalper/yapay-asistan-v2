@@ -45,5 +45,6 @@ Bu proje makine imalat sektörü için doğal dil ile çalışan bir yapay asist
 Manuel test senaryosu: `docs/ATLAS-001-test.md` (varsa). Henüz programatik test yok.
 
 ## Önemli
-- Production Airtable base: `appPZrgQr38BZUpll` (Saykar). Test için ayrı base kullanılacak (henüz kurulmadı).
+- Production Airtable base: `app3xvtc3DCSQI2Fk` (Yapay2). Test için ayrı base kullanılacak (henüz kurulmadı).
+  - **Not:** Bu dosyada daha önce yanlışlıkla `appPZrgQr38BZUpll` (Saykar) yazıyordu. Canlı Vercel uygulaması (yapay-imalat-v2.vercel.app) incelendiğinde `AIRTABLE_BASE_ID` env değişkeninin gerçekte Yapay2'yi işaret ettiği ve canlı üzerinden eklenen kayıtların Yapay2'nin Projeler tablosunda göründüğü, Saykar base'inin ise tamamen boş olduğu doğrulandı. Muhtemelen Saykar ID'si eski/planlanan bir base'den kalma yanlış bir not olarak buraya yazılmış. Base ID değiştirilecekse hem burayı hem Vercel env değişkenini birlikte güncelle.
 - v1 problemleri için bkz: kurulum tarihçesi (Proje Tarifi belgesi).
