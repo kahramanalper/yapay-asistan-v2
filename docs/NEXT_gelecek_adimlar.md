@@ -10,6 +10,17 @@ bazında gruplayıp Miktar topluyor. Model tarafı sadece niyet tanıma + Parça
 
 Kalan/aşağıdaki maddeler bu işin kapsamı DIŞINDA bırakıldı, kaybolmasın diye:
 
+## AÇIK DOĞRULAMA — Depo gruplaması varsayımı (merge öncesi görünür kalsın)
+
+Depo gruplaması şu an "Ayrılan Proje ayrımı satır bazlı" varsayımıyla çalışıyor
+(bir Depo satırı ya bütünüyle bir projeye ayrılmış ya bütünüyle serbest; kısmi
+ayrım varsa ayrı satır olarak tutulur). Bu varsayım GERÇEK VERİYLE
+DOĞRULANMADI çünkü Depo tablosu şu an boş — henüz hiçbir parça yaşam
+döngüsünü tamamlayıp stoka inmedi. Depo'da gerçek stok oluşmaya başlayınca
+teyit et: aynı parçanın kısmi ayrımı tek satırda mı tutuluyor (o zaman
+gruplama yanlış toplar, düzeltilecek) yoksa ayrı satırlarda mı (kod zaten
+doğru).
+
 ## Önek/parçalı arama ("T-124 içeren tüm parçalar")
 
 Parça durumunun küçük kardeşi — tam eşleşme değil, parçalı/önek arama. Bu bir

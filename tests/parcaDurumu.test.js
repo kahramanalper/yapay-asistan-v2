@@ -36,6 +36,11 @@ describe("parcaDurumuGrupla — saf gruplama (BOM + Depo → proje+aşama kırı
     expect(sonuc.gruplar.map((g) => g.kaynak)).toEqual(["SK-2601", "SK-2602"]);
   });
 
+  // AÇIK DOĞRULAMA (bkz. docs/NEXT_gelecek_adimlar.md): aşağıdaki iki test,
+  // "bir Depo satırı ya bütünüyle bir projeye ayrılmış ya bütünüyle serbesttir"
+  // varsayımına dayanıyor (kısmi ayrım varsa ayrı satır olarak tutulur). Depo
+  // tablosu henüz boş olduğu için bu gerçek veriyle doğrulanmadı — Depo'da
+  // stok oluşmaya başlayınca teyit edilmeli.
   it("Depo serbest (Ayrılan Proje boş) → 'Stok' kovasına, serbest:true", () => {
     const depo = [{ "Parça No": "T-104", Miktar: 4 }];
     const sonuc = parcaDurumuGrupla("T-104", [], depo);
