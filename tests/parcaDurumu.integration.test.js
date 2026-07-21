@@ -68,4 +68,19 @@ describe.skipIf(!calisiyorMu)("parcaDurumu.integration — gerçek modelle niyet
     expect(r.arac).toBe("parca_nerede");
     expect(r.parcaNo).toBe("T-104");
   });
+
+  // Önek/kısmi kod arama: model burada da SADECE ham kodu çıkarır ("T-124"), tam mı
+  // kısmi mi olduğuna ve hangi parça no'ların eşleştiğine kod karar verir (bkz.
+  // src/lib/parca-durumu.js parcaDurumuAra) — model eşleştirme yapmaz.
+  it("'T-124 içeren parçalar' → parca_nerede(parcaNo='T-124')", async () => {
+    const r = await tutarliCalistir("T-124 içeren parçalar");
+    expect(r.arac).toBe("parca_nerede");
+    expect(r.parcaNo).toBe("T-124");
+  });
+
+  it("'T-124 ile başlayan parçaların durumu ne' → parca_nerede(parcaNo='T-124')", async () => {
+    const r = await tutarliCalistir("T-124 ile başlayan parçaların durumu ne");
+    expect(r.arac).toBe("parca_nerede");
+    expect(r.parcaNo).toBe("T-124");
+  });
 });
