@@ -142,11 +142,18 @@ export const tools = [
       "ve/veya aynı anda farklı aşamalarda olabilir (ortak parça, stok+imalat vb.) — cevap tek satır değil, " +
       "proje + aşama kırılımlı bir dağılımdır. BOM'un güncel Durum alanı tek gerçek kaynaktır, Depo ayrı " +
       "stok kovasıdır. 'T-104 nerede', 'T-104 ne durumda', 'T-104 durumu' gibi TEK PARÇA KODU ile sorulan " +
-      "sorularda kullan (parçalı/önek arama için değil — parcaNo tam eşleşmeli).",
+      "sorularda kullan. Önek/kısmi kod ('T-124 içeren parçalar', 'T-124 ile başlayan parçalar') için de " +
+      "kullan — parcaNo'ya sadece ham kodu ver (ör. 'T-124'), tam mı kısmi mi olduğuna ve hangi parça " +
+      "no'ların eşleştiğine araç kendisi karar verir, sen eşleştirme yapma.",
     input_schema: {
       type: "object",
       properties: {
-        parcaNo: { type: "string", description: "Parça kodu, tam eşleşme (örn: T-104, HM-T-104, FESTO-DSBC-32)" },
+        parcaNo: {
+          type: "string",
+          description:
+            "Parça kodu — tam (örn: T-104, HM-T-104, FESTO-DSBC-32) veya kısmi/önek (örn: T-124). " +
+            "Ham kodu ver, tam/kısmi ayrımını sen yapma.",
+        },
       },
       required: ["parcaNo"],
     },

@@ -6,7 +6,7 @@ import {
   updateRecords,
   deleteRecord,
 } from "./airtable.js";
-import { parcaDurumuGrupla, parcaDurumuFormatla } from "./parca-durumu.js";
+import { parcaDurumuAra, parcaDurumuAraFormatla } from "./parca-durumu.js";
 
 function resolveTableName(input) {
   const map = {
@@ -110,15 +110,22 @@ async function handleDelete({ tablo, kayitId }) {
 // BOM Durum alanı güncel tutulan tek gerçek kaynak — proje+aşama kırılımı için
 // İmalat/Satın Alma/Kalite Kontrol tablolarına ayrıca gitmeye gerek yok. Depo ayrı
 // bir kova (stok); Ayrılan Proje doluysa o projeye, boşsa "Stok"a sayılır.
+//
+// parcaNo tam kod ("T-124-SK-2601") veya kısmi/önek kod ("T-124") olabilir — model
+// sadece ham kodu çıkarır, tam mı kısmi mi olduğuna ve hangi parça no'ların eşleştiğine
+// KOD karar verir (parcaDurumuAra, saf/deterministik). Airtable'dan kodu İÇEREN tüm
+// kayıtlar çekilir; tek bir parça no tam eşleşiyorsa eski tek-kırılım davranışı,
+// birden çok parça no eşleşiyorsa her biri için ayrı kırılım döner.
 async function handleParcaNerede({ parcaNo }) {
-  const filter = `{Parça No}="${parcaNo}"`;
+  const escKod = parcaNo.replace(/"/g, '\\"');
+  const filter = `FIND("${escKod}", {Parça No}) > 0`;
   const [bom, depo] = await Promise.all([
     listRecords("BOM", { filterByFormula: filter }).catch(() => []),
     listRecords("Depo", { filterByFormula: filter }).catch(() => []),
   ]);
 
-  const sonuc = parcaDurumuGrupla(parcaNo, bom, depo);
-  return { basarili: true, ...sonuc, metin: parcaDurumuFormatla(sonuc) };
+  const sonuc = parcaDurumuAra(parcaNo, bom, depo);
+  return { basarili: true, ...sonuc, metin: parcaDurumuAraFormatla(sonuc) };
 }
 
 async function handleIslemeAl({ parcaNo, projeAdi }) {

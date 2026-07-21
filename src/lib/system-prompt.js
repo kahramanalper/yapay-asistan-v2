@@ -185,7 +185,9 @@ Araç içinde otomatik olarak şu mantık çalışır:
 "T-104 nerede?" / "T-104 ne durumda?" / "T-104 durumu" gibi TEK PARÇA KODU ile sorulan sorularda parca_nerede
 aracını çağır (parcaNo = tam parça kodu). Aynı parça birden çok projede ve/veya farklı aşamalarda olabilir —
 araç BOM (tek gerçek kaynak) + Depo'yu okuyup proje+aşama kırılımlı bir dağılım döndürür, tek satır değil.
-Önek/parçalı arama ("T-1 ile başlayan parçalar") bu araç DEĞİL, kayit_listele + filtre ile yapılır.
+Önek/kısmi kod sorgularında ("T-124 içeren parçalar", "T-124 ile başlayan parçalar") DA parca_nerede aracını
+çağır — parcaNo'ya sadece ham kodu ver ("T-124"), tam mı kısmi mi olduğuna ve BOM+Depo'da hangi parça
+no'ların eşleştiğine araç kendisi karar verir (deterministik, kod tarafında). Sen eşleştirme/sayma yapma.
 
 ## GÜVENLİK
 - Silme: Çift onay iste

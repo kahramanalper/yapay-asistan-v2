@@ -68,3 +68,39 @@ export function parcaDurumuFormatla({ parcaNo, tanim, gruplar }) {
   });
   return [baslik, ...satirlar].join("\n");
 }
+
+// Önek/kısmi kod arama katmanı — parcaDurumuGrupla saf kalır, bunun üstüne
+// "çok parçaya yay" eklenir. Model sadece ham kodu çıkarır ("T-124"); kod
+// hangi parça no'ların eşleştiğine ve tam mı kısmi mi olduğuna kendisi karar
+// verir. bomKayitlari/depoKayitlari çağıran taraftan (tool-executor) zaten
+// "kodu İÇEREN" (substring) kayıtlar olarak gelir — burada sadece eşleşen
+// Parça No'lara göre gruplanır.
+export function parcaDurumuAra(kod, bomKayitlari = [], depoKayitlari = []) {
+  const parcaNoSeti = new Set();
+  for (const rec of bomKayitlari) if (rec["Parça No"]) parcaNoSeti.add(rec["Parça No"]);
+  for (const rec of depoKayitlari) if (rec["Parça No"]) parcaNoSeti.add(rec["Parça No"]);
+  const parcaNolar = [...parcaNoSeti].sort();
+
+  const sonuclar = parcaNolar.map((pNo) =>
+    parcaDurumuGrupla(
+      pNo,
+      bomKayitlari.filter((r) => r["Parça No"] === pNo),
+      depoKayitlari.filter((r) => r["Parça No"] === pNo)
+    )
+  );
+
+  const tamEslesme = parcaNolar.length === 1 && parcaNolar[0] === kod;
+  return { kod, tamEslesme, sonuclar };
+}
+
+export function parcaDurumuAraFormatla({ kod, tamEslesme, sonuclar }) {
+  if (sonuclar.length === 0) {
+    return parcaDurumuFormatla({ parcaNo: kod, tanim: "", gruplar: [] });
+  }
+  if (tamEslesme) {
+    return parcaDurumuFormatla(sonuclar[0]);
+  }
+  const baslik = `"${kod}" içeren ${sonuclar.length} parça bulundu:`;
+  const govde = sonuclar.map((s) => parcaDurumuFormatla(s)).join("\n\n");
+  return `${baslik}\n\n${govde}`;
+}

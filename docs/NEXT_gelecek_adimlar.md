@@ -21,12 +21,17 @@ teyit et: aynı parçanın kısmi ayrımı tek satırda mı tutuluyor (o zaman
 gruplama yanlış toplar, düzeltilecek) yoksa ayrı satırlarda mı (kod zaten
 doğru).
 
-## Önek/parçalı arama ("T-124 içeren tüm parçalar")
+## Önek/parçalı kod arama ("T-124 içeren tüm parçalar") — TAMAMLANDI
 
-Parça durumunun küçük kardeşi — tam eşleşme değil, parçalı/önek arama. Bu bir
-"parça durumu" değil bir "arama"; farklı davranış, ayrı tasarım+cetvel ister.
-Şimdilik `kayit_listele` + filtre ile karşılanıyor (bkz. system-prompt.js
-"PARÇA DURUMU SORGUSU" bölümü).
+`parca_nerede` aracı artık tam kodu da kısmi/önek kodu da kabul ediyor. Model
+sadece ham kodu çıkarır (ör. "T-124"); tool-executor Airtable'dan bu kodu
+İÇEREN (substring, `FIND(...)>0`) tüm BOM+Depo kayıtlarını çeker, eşleşen
+Parça No'ların tam mı kısmi mi olduğuna ve hangi parça no'ların eşleştiğine
+tamamen deterministik saf katman (`parcaDurumuAra`, `src/lib/parca-durumu.js`)
+karar verir — `parcaDurumuGrupla` değişmedi, üstüne "çok parçaya yay" katmanı
+eklendi. Tek parça no tam eşleşiyorsa eski tek-kırılım çıktısı korunuyor
+(geriye dönük uyumlu); birden çok parça no eşleşiyorsa her biri için ayrı
+kırılım, "'X' içeren N parça bulundu:" başlığıyla listeleniyor.
 
 ## Unit boşlukları (bilinen, `it.fails` ile cetvelde)
 
